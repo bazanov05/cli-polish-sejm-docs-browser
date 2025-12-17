@@ -1,0 +1,14 @@
+from api_client import pobierz_liste_aktow
+import pytest
+from pytest_mock import MockerFixture
+
+
+def test_pobierz_liste_aktow_happy_path(mocker: MockerFixture):
+    udawana_odpowiedz = mocker.Mock()
+    udawana_odpowiedz.status_code = 200
+    udawana_odpowiedz.json.return_value = [{"title": "Testowa Ustawa", "pos": 1}]
+    mocker.patch("api_client.requests.get", return_value=udawana_odpowiedz)
+    wynik = pobierz_liste_aktow("DU", 2020)
+    assert len(wynik) == 1
+    assert wynik[0]['title'] == 'Testowa Ustawa'
+    assert wynik[0]['pos'] == 1
