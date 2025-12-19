@@ -52,3 +52,31 @@ def pobierz_liste_aktow(kod_wydawnictwa: str, rok: int):
     kod_wydawnictwa = _waliduj_wspolne_dane(kod_wydawnictwa, rok)
     url = PODSTAWOWY_URL.format(kod=kod_wydawnictwa, rok=rok)
     return _wykonaj_zapytanie(url)
+
+
+def pobierz_dane_aktu(kod_wydawnictwa: str, rok: int, pozycja: int):
+    """
+    Pobiera tytuł, datę wydania i status dla wybranego aktu
+    z API Sejmu
+
+    Args:
+        kod_wydawnictwa (str): 'DU' lub 'MP'.
+        rok (int): Rok kalendarzowy.
+        pozycja (int): Pozycja aktu w wybranym roku
+
+    Returns:
+        dict: zwraca słownik z tymi danymi
+
+    Raises:
+        ValueError: gdy podano błędną pozycję aktu
+    """
+    if pozycja <= 0:
+        raise ValueError("Pozycja aktu powinna być liczbą dodatnią")
+    kod_wydawnictwa = _waliduj_wspolne_dane(kod_wydawnictwa, rok)
+    url = f"{PODSTAWOWY_URL.format(kod=kod_wydawnictwa, rok=rok)}/{pozycja}"
+    dane_z_serwera = _wykonaj_zapytanie(url)
+    return {
+        'tytuł': dane_z_serwera.get('title', 'Brak tytułu'),
+        'data wydania': dane_z_serwera.get('announcementDate', 'Brak daty'),
+        'status': dane_z_serwera.get('status', 'Nieznany')
+    }
