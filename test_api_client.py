@@ -85,13 +85,11 @@ def test_pobierz_dane_aktu_brak_zasobu_404(mocker):
 def test_pobierz_plik_aktu_happy_path(mocker):
     udawana_odpowiedz = mocker.Mock()
     udawana_odpowiedz.status_code = 200
-    udawana_odpowiedz.content = b"bajty pliku"
+    oczekiwane_bajty = b"bajty pliku"
+    udawana_odpowiedz.content = oczekiwane_bajty
     mocker.patch("api_client.requests.get", return_value=udawana_odpowiedz)
-    udawane_otwarcie = mocker.patch("builtins.open", mocker.mock_open())
-    sciezka_zapisu = "moj_folder/ustawa.pdf"
-    wynik = pobierz_plik_aktu("DU", 2020, 1, sciezka_zapisu)
-    assert wynik == sciezka_zapisu
-    udawane_otwarcie.assert_called_once_with(sciezka_zapisu, "wb")
+    wynik = pobierz_plik_aktu("DU", 2020, 1)
+    assert wynik == oczekiwane_bajty
 
 
 def test_pobierz_plik_aktu_brak_pliku_404_nie_tworzy_pliku(mocker):
@@ -99,4 +97,4 @@ def test_pobierz_plik_aktu_brak_pliku_404_nie_tworzy_pliku(mocker):
     udawana_odpowiedz.status_code = 404
     mocker.patch("api_client.requests.get", return_value=udawana_odpowiedz)
     with pytest.raises(ValueError):
-        pobierz_plik_aktu("DU", 2020, 1, "nieistniejacy.pdf")
+        pobierz_plik_aktu("DU", 2020, 99999)
