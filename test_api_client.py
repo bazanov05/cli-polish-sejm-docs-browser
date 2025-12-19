@@ -1,4 +1,5 @@
 from api_client import pobierz_liste_aktow, pobierz_dane_aktu
+from api_client import pobierz_plik_aktu
 import pytest
 from pytest_mock import MockerFixture
 
@@ -18,17 +19,11 @@ def test_pobierz_liste_aktow_happy_path(mocker: MockerFixture):
 
 
 def test_pobierz_liste_aktow_prawnych_bledny_kod_wydawnictwa(mocker):
-    udawana_odpowiedz = mocker.Mock()
-    udawana_odpowiedz.status_code = 200
-    mocker.patch("api_client.requests.get", return_value=udawana_odpowiedz)
     with pytest.raises(ValueError):
         pobierz_liste_aktow("MM", 2001)
 
 
 def test_pobierz_liste_aktow_prawnych_bledny_rok(mocker: MockerFixture):
-    udawana_odpowiedz = mocker.Mock()
-    udawana_odpowiedz.status_code = 200
-    mocker.patch("api_client.requests.get", return_value=udawana_odpowiedz)
     with pytest.raises(ValueError):
         pobierz_liste_aktow("DU", 1917)
 
@@ -85,3 +80,23 @@ def test_pobierz_dane_aktu_brak_zasobu_404(mocker):
     mocker.patch("api_client.requests.get", return_value=udawane_dane)
     with pytest.raises(ValueError, match="Nie znaleziono zasobu"):
         pobierz_dane_aktu("DU", 2020, 9999)
+
+
+def test_pobierz_plik_aktu_happy_path(mocker):
+    udawana_odpowiedz = mocker.Mock()
+    udawana_odpowiedz.status_code = 200
+    udawana_odpowiedz.content = b"bajty pliku"
+    mocker.patch("api_client.requests.get", return_value=udawana_odpowiedz)
+    udawane_otwarcie = mocker.patch("builtins.open", mocker.mock_open())
+    sciezka_zapisu = "moj_folder/ustawa.pdf"
+    wynik = pobierz_plik_aktu("DU", 2020, 1, sciezka_zapisu)
+    assert wynik == sciezka_zapisu
+    udawane_otwarcie.assert_called_once_with(sciezka_zapisu, "wb")
+
+
+def test_pobierz_plik_aktu_brak_pliku_404_nie_tworzy_pliku(mocker):
+    udawana_odpowiedz = mocker.Mock()
+    udawana_odpowiedz.status_code = 404
+    mocker.patch("api_client.requests.get", return_value=udawana_odpowiedz)
+    with pytest.raises(ValueError):
+        pobierz_plik_aktu("DU", 2020, 1, "nieistniejacy.pdf")
