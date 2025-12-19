@@ -1,4 +1,4 @@
-from api_client import pobierz_liste_aktow
+from api_client import pobierz_liste_aktow, pobierz_dane_aktu
 import pytest
 from pytest_mock import MockerFixture
 
@@ -6,7 +6,10 @@ from pytest_mock import MockerFixture
 def test_pobierz_liste_aktow_happy_path(mocker: MockerFixture):
     udawana_odpowiedz = mocker.Mock()
     udawana_odpowiedz.status_code = 200
-    udawana_odpowiedz.json.return_value = [{"title": "Testowa Ustawa", "pos": 1}]
+    udawana_odpowiedz.json.return_value = [{
+        "title": "Testowa Ustawa",
+        "pos": 1
+        }]
     mocker.patch("api_client.requests.get", return_value=udawana_odpowiedz)
     wynik = pobierz_liste_aktow("DU", 2020)
     assert len(wynik) == 1
@@ -33,7 +36,10 @@ def test_pobierz_liste_aktow_prawnych_bledny_rok(mocker: MockerFixture):
 def test_pobierz_liste_aktow_prawnych_kod_malymi_literami(mocker):
     udawana_odpowiedz = mocker.Mock()
     udawana_odpowiedz.status_code = 200
-    udawana_odpowiedz.json.return_value = [{"title": "Testowa Ustawa", "pos": 1}]
+    udawana_odpowiedz.json.return_value = [{
+        "title": "Testowa Ustawa",
+        "pos": 1
+        }]
     mocker.patch("api_client.requests.get", return_value=udawana_odpowiedz)
     wynik = pobierz_liste_aktow("du", 2020)
     assert len(wynik) == 1
@@ -47,3 +53,35 @@ def test_pobierz_liste_aktow_prawnych_blad_400(mocker):
     mocker.patch("api_client.requests.get", return_value=udawana_odpowiedz)
     with pytest.raises(ValueError):
         pobierz_liste_aktow("DU", 2020)
+
+
+def test_pobierz_dane_aktu_happy_path(mocker):
+    udawane_dane = mocker.Mock()
+    udawane_dane.status_code = 200
+    udawane_dane.json.return_value = {
+        "title": "Testowa Ustawa",
+        "status": "nieaktywny",
+        "announcementDate": "2019-12-23"}
+    mocker.patch("api_client.requests.get", return_value=udawane_dane)
+    slownik_z_danymi = pobierz_dane_aktu("DU", 2020, 10)
+    assert slownik_z_danymi['tytuł'] == "Testowa Ustawa"
+    assert slownik_z_danymi['data wydania'] == "2019-12-23"
+    assert slownik_z_danymi["status"] == 'nieaktywny'
+
+
+def test_pobierz_dane_aktu_ujemna_pozycja_aktu(mocker):
+    with pytest.raises(ValueError):
+        pobierz_dane_aktu("DU", 2020, -10)
+
+
+def test_pobierz_dane_aktu_zerowa_pozycja_aktu(mocker):
+    with pytest.raises(ValueError):
+        pobierz_dane_aktu("DU", 2020, 0)
+
+
+def test_pobierz_dane_aktu_brak_zasobu_404(mocker):
+    udawane_dane = mocker.Mock()
+    udawane_dane.status_code = 404
+    mocker.patch("api_client.requests.get", return_value=udawane_dane)
+    with pytest.raises(ValueError, match="Nie znaleziono zasobu"):
+        pobierz_dane_aktu("DU", 2020, 9999)
