@@ -6,7 +6,7 @@ PODSTAWOWE_KODY_WYDAWNICTWA = ['DU', 'MP']
 MIN_ROK = 1918
 
 
-def _wykonaj_zapytanie(url: str):
+def _wykonaj_zapytanie(url: str) -> list:
     """
     Pomocnicza prywatna funkcja, która
     pobiera dane z API Sejmu w zależności od podanych argumentów.
@@ -23,7 +23,7 @@ def _wykonaj_zapytanie(url: str):
                         )
 
 
-def _waliduj_wspolne_dane(kod_wydawnictwa: str, rok: int):
+def _waliduj_wspolne_dane(kod_wydawnictwa: str, rok: int) -> str:
     """
     Pomocnicza prywatna funkcja, która sprawdza poprawność kodu i roku,
     zwracając kod wielkimi literami.
@@ -39,7 +39,16 @@ def _waliduj_wspolne_dane(kod_wydawnictwa: str, rok: int):
     return kod_wydawnictwa
 
 
-def pobierz_liste_aktow(kod_wydawnictwa: str, rok: int):
+def _waliduj_pozycje_aktu(pozycja: int) -> int:
+    """
+    Pomocnicza prywatna funkcja, która sprawdza poprawność pozycji aktu
+    """
+    if pozycja <= 0:
+        raise ValueError("Pozycja aktu powinna być liczbą dodatnią")
+    return pozycja
+
+
+def pobierz_liste_aktow(kod_wydawnictwa: str, rok: int) -> list:
     """
     Pobiera listę aktów prawnych z API Sejmu dla wybranego wydawnictwa i roku.
     Args:
@@ -54,7 +63,7 @@ def pobierz_liste_aktow(kod_wydawnictwa: str, rok: int):
     return _wykonaj_zapytanie(url)
 
 
-def pobierz_dane_aktu(kod_wydawnictwa: str, rok: int, pozycja: int):
+def pobierz_dane_aktu(kod_wydawnictwa: str, rok: int, pozycja: int) -> dict:
     """
     Pobiera tytuł, datę wydania i status dla wybranego aktu
     z API Sejmu
@@ -70,8 +79,7 @@ def pobierz_dane_aktu(kod_wydawnictwa: str, rok: int, pozycja: int):
     Raises:
         ValueError: gdy podano błędną pozycję aktu
     """
-    if pozycja <= 0:
-        raise ValueError("Pozycja aktu powinna być liczbą dodatnią")
+    pozycja = _waliduj_pozycje_aktu(pozycja)
     kod_wydawnictwa = _waliduj_wspolne_dane(kod_wydawnictwa, rok)
     url = f"{PODSTAWOWY_URL.format(kod=kod_wydawnictwa, rok=rok)}/{pozycja}"
     dane_z_serwera = _wykonaj_zapytanie(url)
@@ -80,3 +88,7 @@ def pobierz_dane_aktu(kod_wydawnictwa: str, rok: int, pozycja: int):
         'data wydania': dane_z_serwera.get('announcementDate', 'Brak daty'),
         'status': dane_z_serwera.get('status', 'Nieznany')
     }
+
+
+def pobierz_plik_aktu(kod_wydawnictwa: str, rok: int, pozycja: int, sciezka: str) -> str:
+    pass
