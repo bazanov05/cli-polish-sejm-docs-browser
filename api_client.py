@@ -10,14 +10,6 @@ def _wykonaj_zapytanie(url: str):
     """
     Pomocnicza prywatna funkcja, która
     pobiera dane z API Sejmu w zależności od podanych argumentów.
-    Args:
-        url (str): link, na podstawie którego funkcja ma zwrócić dane
-
-    Returns:
-        list: Lista słowników z danymi aktów lub dane wybranego aktu
-
-    Raises:
-        ValueError: gdy API zwróci status 400 lub gdy zasób nie zostanie znaleziony (404).
     """
     dane_z_serwera = requests.get(url)
     if dane_z_serwera.status_code == 200:
@@ -31,20 +23,10 @@ def _wykonaj_zapytanie(url: str):
                         )
 
 
-def pobierz_liste_aktow(kod_wydawnictwa: str, rok: int):
+def _waliduj_wspolne_dane(kod_wydawnictwa: str, rok: int):
     """
-    Pobiera listę aktów prawnych z API Sejmu dla wybranego wydawnictwa i roku.
-    Args:
-        kod_wydawnictwa (str): 'DU' lub 'MP'.
-        rok (int): Rok kalendarzowy.
-
-    Returns:
-        list: Lista słowników z danymi aktów.
-
-    Raises:
-        ValueError: gdy podano niepoprawny kod wydawnictwa lub rok,
-                    gdy API zwróci status 400
-                    lub gdy zasób nie zostanie znaleziony (404).
+    Pomocnicza prywatna funkcja, która sprawdza poprawność kodu i roku,
+    zwracając kod wielkimi literami.
     """
     kod_wydawnictwa = kod_wydawnictwa.upper()
     if kod_wydawnictwa not in PODSTAWOWE_KODY_WYDAWNICTWA:
@@ -54,6 +36,19 @@ def pobierz_liste_aktow(kod_wydawnictwa: str, rok: int):
                         )
     if rok < MIN_ROK:
         raise ValueError(f"Brak danych dla roku starszego niż {MIN_ROK}")
+    return kod_wydawnictwa
+
+
+def pobierz_liste_aktow(kod_wydawnictwa: str, rok: int):
+    """
+    Pobiera listę aktów prawnych z API Sejmu dla wybranego wydawnictwa i roku.
+    Args:
+        kod_wydawnictwa (str): 'DU' lub 'MP'.
+        rok (int): Rok kalendarzowy.
+
+    Returns:
+        list: Lista słowników z danymi aktów.
+    """
+    kod_wydawnictwa = _waliduj_wspolne_dane(kod_wydawnictwa, rok)
     url = PODSTAWOWY_URL.format(kod=kod_wydawnictwa, rok=rok)
-    dane_z_serwera = _wykonaj_zapytanie(url)
-    return dane_z_serwera
+    return _wykonaj_zapytanie(url)
