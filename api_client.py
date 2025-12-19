@@ -90,29 +90,22 @@ def pobierz_dane_aktu(kod_wydawnictwa: str, rok: int, pozycja: int) -> dict:
     }
 
 
-def pobierz_plik_aktu(kod_wydawnictwa: str, rok: int, pozycja: int, sciezka: str) -> str:
+def pobierz_plik_aktu(kod_wydawnictwa: str, rok: int, pozycja: int) -> bytes:
     """
-    Pobiera treść aktu prawnego w formacie PDF
-    i zapisuje ją pod wskazaną ścieżką.
+    Pobiera treść aktu prawnego w formacie PDF z API
+    i zwraca tylko bajty
 
     Args:
         kod_wydawnictwa (str): 'DU' (Dziennik Ustaw) lub 'MP' (Monitor Polski).
         rok (int): Rok kalendarzowy wydania aktu.
         pozycja (int): Numer pozycji aktu.
-        sciezka (str): Ścieżka docelowa, gdzie ma zostać zapisany PDF.
 
     Returns:
-        str: Ścieżka do zapisanego pliku (potwierdzenie sukcesu).
+        bytes: Zawartość pliku PDF w formie binarnej.
 
-    Raises:
-        ValueError: Gdy podano pustą ścieżkę.
     """
     kod_wydawnictwa = _waliduj_wspolne_dane(kod_wydawnictwa, rok)
     pozycja = _waliduj_pozycje_aktu(pozycja)
-    if not sciezka:
-        raise ValueError("Ścieżka do pliku nie może być pusta")
     url = f"{PODSTAWOWY_URL.format(kod=kod_wydawnictwa, rok=rok)}/{pozycja}/text.pdf"
     dane_z_serwera = _wykonaj_zapytanie(url)
-    with open(sciezka, "wb") as plik:
-        plik.write(dane_z_serwera.content)
-    return sciezka
+    return dane_z_serwera.content
