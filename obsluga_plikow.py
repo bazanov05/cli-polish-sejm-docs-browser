@@ -1,4 +1,6 @@
 import os
+import platform
+import subprocess
 
 
 def zapisz_plik(sciezka: str, dane_binarne: bytes) -> str:
@@ -34,3 +36,40 @@ def zapisz_plik(sciezka: str, dane_binarne: bytes) -> str:
         return sciezka
     except OSError as e:
         raise ValueError(f"Błąd systemu podczas zapisu pliku: {e}")
+
+
+def otworz_plik(sciezka: str):
+    """
+    Otwiera wskazany plik w domyślnej aplikacji systemu operacyjnego.
+
+    Funkcja automatycznie wykrywa system (Windows, macOS, Linux) i używa
+    odpowiedniego polecenia systemowego (startfile, open, xdg-open),
+    aby wyświetlić plik (np. PDF) użytkownikowi. Zamienia ścieżki względne
+    na bezwzględne przed otwarciem.
+
+    Args:
+        sciezka (str): Ścieżka do pliku.
+
+    Raises:
+        ValueError: Gdy plik nie istnieje pod wskazaną ścieżką.
+        ValueError: Gdy system operacyjny nie jest wspierany (inny niż Windows/macOS/Linux).
+        ValueError: Gdy wystąpi błąd systemowy podczas próby uruchomienia aplikacji.
+    """
+    if not os.path.exists(sciezka):
+        raise ValueError("Podana ścieżka nie istnieje")
+    sciezka = os.path.abspath(sciezka)
+    system_operacyjny = platform.system()
+    try:
+        if system_operacyjny == "Windows":
+            os.startfile(sciezka)
+        elif system_operacyjny == "Darwin":
+            subprocess.call(('open', sciezka))
+        elif system_operacyjny == "Linux":
+            subprocess.call(('xdg-open', sciezka))
+        else:
+            raise ValueError(
+                "Twój system operacyjny nie jest "
+                "wspierany w trybie automatycznym"
+                )
+    except Exception as e:
+        raise ValueError(f"Wystąpił błąd : {e}")
