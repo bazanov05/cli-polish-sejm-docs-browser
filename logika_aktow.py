@@ -9,8 +9,37 @@ class MenedzerAktow:
         self.przefiltrowane_akty = []
 
     def zaladuj_dane(self, kod_wydawnictwa: str, rok: int):
+        """
+        Pobiera dane z API i resetuje obecne filtry.
+
+        Args:
+            kod_wydawnictwa (str): Kod publikatora (np. 'DU', 'MP').
+            rok (int): Rok kalendarzowy do pobrania.
+        """
         self.wszystkie_akty = pobierz_liste_aktow(kod_wydawnictwa, rok)
         self.przefiltrowane_akty = self.wszystkie_akty.copy()
 
-    def przefiltruj_dane(self, klucz_filtrowania: str):
-        pass
+    def przefiltruj_dane(self, klucz_filtrowania: str) -> list:
+        """
+        Filtruje akty po tytule (ignorując wielkość liter).
+
+        Jeśli klucz jest pusty, przywraca pełną listę wyników.
+
+        Args:
+            klucz_filtrowania (str): Szukana fraza w tytule.
+
+        Returns:
+            list: Lista pasujących aktów
+            (aktualizuje też self.przefiltrowane_akty).
+        """
+        if not klucz_filtrowania:
+            self.przefiltrowane_akty = self.wszystkie_akty.copy()
+            return
+        klucz_filtrowania = klucz_filtrowania.lower()
+        przefiltowane_akty = []
+        for akt in self.wszystkie_akty:
+            nazwa_aktu = akt["title"].lower()
+            if klucz_filtrowania in nazwa_aktu:
+                przefiltowane_akty.append(akt)
+        self.przefiltrowane_akty = przefiltowane_akty
+        return self.przefiltrowane_akty
