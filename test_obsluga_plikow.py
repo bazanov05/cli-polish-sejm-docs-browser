@@ -1,4 +1,4 @@
-from obsluga_plikow import zapisz_plik
+from obsluga_plikow import zapisz_plik, otworz_plik
 import pytest
 from pytest_mock import MockerFixture
 
@@ -49,3 +49,59 @@ def test_zapisz_plik_nie_udalo_sie_utworzyc_pliku(mocker: MockerFixture):
     sciezka = "/katalog/plik.pdf"
     with pytest.raises(ValueError):
         zapisz_plik(sciezka, dane)
+
+
+def test_otworz_plik_happy_path_windows(mocker: MockerFixture):
+    sciezka = "/katalog/plik.pdf"
+    mocker.patch("obsluga_plikow.platform.system", return_value="Windows")
+    mocker.patch("obsluga_plikow.os.path.exists", return_value=True)
+    mocker.patch("obsluga_plikow.os.path.abspath", return_value=sciezka)
+    mock_startfile = mocker.patch("obsluga_plikow.os.startfile", create=True)
+    otworz_plik(sciezka)
+    mock_startfile.assert_called_once_with(sciezka)
+
+
+def test_otworz_plik_happy_path_linux(mocker: MockerFixture):
+    sciezka = "/katalog/plik.pdf"
+    mocker.patch("obsluga_plikow.platform.system", return_value="Linux")
+    mocker.patch("obsluga_plikow.os.path.exists", return_value=True)
+    mocker.patch("obsluga_plikow.os.path.abspath", return_value=sciezka)
+    mock_call = mocker.patch("obsluga_plikow.subprocess.call")
+    otworz_plik(sciezka)
+    mock_call.assert_called_once_with(('xdg-open', sciezka))
+
+
+def test_otworz_plik_happy_path_mac_os(mocker: MockerFixture):
+    sciezka = "/katalog/plik.pdf"
+    mocker.patch("obsluga_plikow.platform.system", return_value="Darwin")
+    mocker.patch("obsluga_plikow.os.path.exists", return_value=True)
+    mocker.patch("obsluga_plikow.os.path.abspath", return_value=sciezka)
+    mock_call = mocker.patch("obsluga_plikow.subprocess.call")
+    otworz_plik(sciezka)
+    mock_call.assert_called_once_with(('open', sciezka))
+
+
+def test_otworz_plik_nieoblugiwane_os(mocker: MockerFixture):
+    sciezka = "/katalog/plik.pdf"
+    mocker.patch("obsluga_plikow.platform.system", return_value="TempleOS")
+    mocker.patch("obsluga_plikow.os.path.exists", return_value=True)
+    mocker.patch("obsluga_plikow.os.path.abspath", return_value=sciezka)
+    with pytest.raises(ValueError):
+        otworz_plik(sciezka)
+
+
+def test_otworz_plik_sciezka_nie_istnieje(mocker: MockerFixture):
+    sciezka = "/katalog/plik.pdf"
+    mocker.patch("obsluga_plikow.os.path.exists", return_value=False)
+    with pytest.raises(ValueError):
+        otworz_plik(sciezka)
+
+
+def test_otworz_plik_awaria_aplikacji(mocker: MockerFixture):
+    sciezka = "/katalog/plik.pdf"
+    mocker.patch("obsluga_plikow.platform.system", return_value="Linux")
+    mocker.patch("obsluga_plikow.os.path.exists", return_value=True)
+    mocker.patch("obsluga_plikow.os.path.abspath", return_value=sciezka)
+    mocker.patch("obsluga_plikow.subprocess.call", side_effect=OSError)
+    with pytest.raises(ValueError):
+        otworz_plik(sciezka)
