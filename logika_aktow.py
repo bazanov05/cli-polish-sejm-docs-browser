@@ -60,3 +60,23 @@ class MenadzerAktow:
                 obowiazujace_akty.append(akt)
         self.przefiltrowane_akty = obowiazujace_akty
         return self.przefiltrowane_akty
+
+    def daj_strone(self, numer_strony: int, rozmiar_strony: int = 10) -> list:
+        """
+        Zwraca wycinek listy wyników dla podanej strony.
+
+        Args:
+            numer_strony (int): Numer strony (liczony od 1).
+            rozmiar_strony (int): Ilość elementów na stronę.
+
+        Returns:
+            list: Lista aktów znajdujących się na wybranej stronie.
+
+        Raises:
+            ValueError: gdy podano błędny numer strony.
+        """
+        if numer_strony <= 0:
+            raise ValueError("Numer strony musi być dodatni")
+        indeks_startowy = (numer_strony - 1) * rozmiar_strony
+        indeks_koncowy = indeks_startowy + rozmiar_strony
+        return self.przefiltrowane_akty[indeks_startowy:indeks_koncowy]
