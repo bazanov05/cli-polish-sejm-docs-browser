@@ -66,3 +66,46 @@ def test_przefiltruj_dane_tytul_w_bazie_z_wielkiej_litery():
     manager.przefiltruj_dane(klucz)
     assert len(manager.przefiltrowane_akty) == 1
     assert manager.przefiltrowane_akty[0]["title"] == "USTAWA O VAT"
+
+
+def test_filtruj_tylko_obowiazujace_happy_path():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = [
+        {"title": "A", "status": "obowiązujący"},
+        {"title": "Kodeks karny", "status": "Nieznany"},
+        {"title": "Ustawa o lasach", "status": "Uchylony"}
+    ]
+    manager.filtruj_tylko_obowiazujace()
+    assert len(manager.przefiltrowane_akty) == 1
+    assert manager.przefiltrowane_akty[0] == {"title": "A", "status": "obowiązujący"}
+
+
+def test_filtruj_tylko_obowiazujace_brak_obowiaz_aktow():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = [
+        {"title": "Ustawa o lasach", "status": "Uchylony"}
+    ]
+    manager.filtruj_tylko_obowiazujace()
+    assert len(manager.przefiltrowane_akty) == 0
+
+
+def test_filtruj_tylko_obowiazujace_rozne_wielkosci_liter():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = [
+        {"title": "Akt A", "status": "Obowiązujący"},
+        {"title": "Akt B", "status": "OBOWIĄZUJĄCY"},
+        {"title": "Akt C", "status": "obowiązujący"}
+    ]
+    manager.filtruj_tylko_obowiazujace()
+    assert len(manager.przefiltrowane_akty) == 3
+
+
+def test_filtruj_tylko_obowiazujace_brak_klucza_status():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = [
+        {"title": "Akt bez statusu", "year": 1920},
+        {"title": "Akt poprawny", "status": "obowiązujący"}
+    ]
+    manager.filtruj_tylko_obowiazujace()
+    assert len(manager.przefiltrowane_akty) == 1
+    assert manager.przefiltrowane_akty[0]["title"] == "Akt poprawny"
