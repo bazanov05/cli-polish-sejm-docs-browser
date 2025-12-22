@@ -3,7 +3,7 @@ from api_client import pobierz_dane_aktu
 from obsluga_plikow import zapisz_plik, otworz_plik
 
 
-class MenedzerAktow:
+class MenadzerAktow:
     def __init__(self):
         self.wszystkie_akty = []
         self.przefiltrowane_akty = []
@@ -22,7 +22,6 @@ class MenedzerAktow:
     def przefiltruj_dane(self, klucz_filtrowania: str) -> list:
         """
         Filtruje akty po tytule (ignorując wielkość liter).
-
         Jeśli klucz jest pusty, przywraca pełną listę wyników.
 
         Args:
@@ -34,7 +33,7 @@ class MenedzerAktow:
         """
         if not klucz_filtrowania:
             self.przefiltrowane_akty = self.wszystkie_akty.copy()
-            return
+            return self.przefiltrowane_akty
         klucz_filtrowania = klucz_filtrowania.lower()
         przefiltowane_akty = []
         for akt in self.wszystkie_akty:
@@ -42,4 +41,22 @@ class MenedzerAktow:
             if klucz_filtrowania in nazwa_aktu:
                 przefiltowane_akty.append(akt)
         self.przefiltrowane_akty = przefiltowane_akty
+        return self.przefiltrowane_akty
+
+    def filtruj_tylko_obowiazujace(self):
+        """
+        Filtruje obecne wyniki, zostawia tylko akty o statusie 'obowiązujący'.
+        Metoda działa na liście `self.przefiltrowane_akty`, co pozwala
+        łączyć ten filtr z wcześniejszym wyszukiwaniem po tytule.
+
+        Returns:
+            list: lista wyłącznie obowiązujących aktów prawnych.
+        """
+        obowiazujace_akty = []
+        for akt in self.przefiltrowane_akty:
+            status = akt.get('status', "Nieznany")
+            status = status.lower()
+            if status == "obowiązujący":
+                obowiazujace_akty.append(akt)
+        self.przefiltrowane_akty = obowiazujace_akty
         return self.przefiltrowane_akty
