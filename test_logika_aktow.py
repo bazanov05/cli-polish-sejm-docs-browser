@@ -109,3 +109,67 @@ def test_filtruj_tylko_obowiazujace_brak_klucza_status():
     manager.filtruj_tylko_obowiazujace()
     assert len(manager.przefiltrowane_akty) == 1
     assert manager.przefiltrowane_akty[0]["title"] == "Akt poprawny"
+
+
+def test_daj_strone_happy_path():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = list(range(25))
+    strona_2 = manager.daj_strone(2)
+    assert len(strona_2) == 10
+    assert strona_2[-1] == 19
+    assert strona_2[0] == 10
+
+
+def test_daj_strone_urwany_koniec():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = list(range(25))
+    strona_3 = manager.daj_strone(3)
+    assert len(strona_3) == 5
+    assert strona_3[0] == 20
+    assert strona_3[-1] == 24
+
+
+def test_daj_strone_za_duzy_numer_strony():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = list(range(25))
+    strona = manager.daj_strone(100)
+    assert len(strona) == 0
+
+
+def test_daj_strone_inny_rozmiar_strony():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = list(range(25))
+    strona_3 = manager.daj_strone(3, 5)
+    assert len(strona_3) == 5
+    assert strona_3[0] == 10
+    assert strona_3[-1] == 14
+
+
+def test_daj_strone_na_pustej_liscie():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = []
+    strona = manager.daj_strone(1)
+    assert len(strona) == 0
+    assert strona == []
+
+
+def test_daj_strone_pierwsza():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = list(range(25))
+    strona_1 = manager.daj_strone(1)
+    assert strona_1[0] == 0
+    assert len(strona_1) == 10
+
+
+def test_daj_strone_podano_strone_nr_0():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = list(range(25))
+    with pytest.raises(ValueError):
+        manager.daj_strone(0)
+
+
+def test_daj_strone_podano_strone_ujemna():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = list(range(25))
+    with pytest.raises(ValueError):
+        manager.daj_strone(-45)
