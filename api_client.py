@@ -63,33 +63,6 @@ def pobierz_liste_aktow(kod_wydawnictwa: str, rok: int) -> list:
     return _wykonaj_zapytanie(url).json()
 
 
-def pobierz_dane_aktu(kod_wydawnictwa: str, rok: int, pozycja: int) -> dict:
-    """
-    Pobiera tytuł, datę wydania i status dla wybranego aktu
-    z API Sejmu.
-
-    Args:
-        kod_wydawnictwa (str): 'DU' lub 'MP'.
-        rok (int): Rok kalendarzowy.
-        pozycja (int): Pozycja aktu w wybranym roku.
-
-    Returns:
-        dict: zwraca słownik z tymi danymi.
-
-    Raises:
-        ValueError: gdy podano błędną pozycję aktu.
-    """
-    pozycja = _waliduj_pozycje_aktu(pozycja)
-    kod_wydawnictwa = _waliduj_wspolne_dane(kod_wydawnictwa, rok)
-    url = f"{PODSTAWOWY_URL.format(kod=kod_wydawnictwa, rok=rok)}/{pozycja}"
-    dane_z_serwera = _wykonaj_zapytanie(url).json()
-    return {
-        'tytuł': dane_z_serwera.get('title', 'Brak tytułu'),
-        'data wydania': dane_z_serwera.get('announcementDate', 'Brak daty'),
-        'status': dane_z_serwera.get('status', 'Nieznany')
-    }
-
-
 def pobierz_plik_aktu(kod_wydawnictwa: str, rok: int, pozycja: int) -> bytes:
     """
     Pobiera treść aktu prawnego w formacie PDF z API
