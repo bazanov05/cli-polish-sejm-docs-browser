@@ -1,5 +1,4 @@
 from api_client import pobierz_liste_aktow, pobierz_plik_aktu
-from api_client import pobierz_dane_aktu
 from obsluga_plikow import zapisz_plik, otworz_plik
 
 
@@ -18,6 +17,7 @@ class MenadzerAktow:
         """
         self.wszystkie_akty = pobierz_liste_aktow(kod_wydawnictwa, rok)
         self.przefiltrowane_akty = self.wszystkie_akty.copy()
+        self.obecny_kod = kod_wydawnictwa
 
     def przefiltruj_dane(self, klucz_filtrowania: str) -> list:
         """
@@ -80,3 +80,21 @@ class MenadzerAktow:
         indeks_startowy = (numer_strony - 1) * rozmiar_strony
         indeks_koncowy = indeks_startowy + rozmiar_strony
         return self.przefiltrowane_akty[indeks_startowy:indeks_koncowy]
+
+    def pobierz_i_otworz_plik(self, indeks):
+        """
+        Pobiera plik PDF wskazanego aktu, zapisuje go lokalnie i otwiera.
+
+        Args:
+            indeks (int): Numer porządkowy aktu na liście (liczony od 1).
+
+        Raises:
+            IndexError: Jeśli podany numer wykracza poza zakres listy wyników.
+        """
+        wybrany_akt = self.przefiltrowane_akty[indeks-1]
+        rok = wybrany_akt.get('year', "Brak")
+        pozycja = wybrany_akt.get('pos', "Brak")
+        plik_aktu = pobierz_plik_aktu(self.obecny_kod, rok, pozycja)
+        nazwa_pliku = f"{self.obecny_kod}_{rok}_{pozycja}.pdf"
+        sciezka_do_pliku = zapisz_plik(nazwa_pliku, plik_aktu)
+        otworz_plik(sciezka_do_pliku)
