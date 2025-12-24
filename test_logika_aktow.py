@@ -1,6 +1,3 @@
-from api_client import pobierz_liste_aktow, pobierz_plik_aktu
-from api_client import pobierz_dane_aktu
-from obsluga_plikow import zapisz_plik, otworz_plik
 from logika_aktow import MenadzerAktow
 from pytest_mock import MockerFixture
 import pytest
@@ -173,3 +170,31 @@ def test_daj_strone_podano_strone_ujemna():
     manager.przefiltrowane_akty = list(range(25))
     with pytest.raises(ValueError):
         manager.daj_strone(-45)
+
+
+def test_pobierz_i_otworz_plik(mocker: MockerFixture):
+    manager = MenadzerAktow()
+    manager.obecny_kod = "DU"
+    manager.przefiltrowane_akty = [
+        {"year": 2024, "pos": 100, "title": "Ustawa Testowa"}
+    ]
+    mock_pobierz = mocker.patch(
+        "logika_aktow.pobierz_plik_aktu", return_value=b'bajty_pliku'
+        )
+    mock_zapisz = mocker.patch(
+        "logika_aktow.zapisz_plik", return_value="C:/fake/DU_2024_100.pdf"
+        )
+    mock_otworz = mocker.patch("logika_aktow.otworz_plik")
+    manager.pobierz_i_otworz_plik(1)
+    mock_pobierz.assert_called_once_with("DU", 2024, 100)
+    mock_zapisz.assert_called_once_with(
+        "DU_2024_100.pdf", b'bajty_pliku'
+        )
+    mock_otworz.assert_called_once()
+
+
+def test_pobierz_i_otworz_plik_zly_indeks():
+    manager = MenadzerAktow()
+    manager.przefiltrowane_akty = [{"title": "Akt 1"}]
+    with pytest.raises(IndexError):
+        manager.pobierz_i_otworz_plik(5)
