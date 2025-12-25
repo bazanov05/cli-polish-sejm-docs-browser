@@ -145,3 +145,13 @@ class InterfejsSejmowy(cmd.Cmd):
         self.console.print(Text(f"Nieznana komenda: {line}", style="red"))
         self.console.print("Wpisz 'help', aby zobaczyć listę komend.",
                            style="dim")
+
+    def do_obowiazujace(self, arg):
+        """
+        Filtruje listę, zostawiając tylko akty obowiązujące.
+        """
+        self.manager.filtruj_tylko_obowiazujace()
+        self.numer_strony = 1
+        self.console.print(Text("Zastosowano filtr: tylko obowiązujące",
+                                style="bold green"))
+        self._wyswietl_tabele_wynikow()
