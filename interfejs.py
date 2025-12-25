@@ -121,3 +121,10 @@ class InterfejsSejmowy(cmd.Cmd):
         except Exception as e:
             self.console.print(Text(f"Wystąpił błąd : {e}"),
                                style='bold red')
+
+    def do_wyjdz(self, arg):
+        """
+        Kończy działanie programu.
+        """
+        self.console.print("Do widzenia!", style="bold blue")
+        return True
