@@ -128,3 +128,11 @@ class InterfejsSejmowy(cmd.Cmd):
         """
         self.console.print("Do widzenia!", style="bold blue")
         return True
+
+    def default(self, line):
+        """
+        Reakcja na nieznaną komendę.
+        """
+        self.console.print(Text(f"Nieznana komenda: {line}", style="red"))
+        self.console.print("Wpisz 'help', aby zobaczyć listę komend.",
+                           style="dim")
