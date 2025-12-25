@@ -92,3 +92,27 @@ def test_daj_nastepna_ostatnia_strona(mocker: MockerFixture):
     assert app.numer_strony == 1
     assert app.manager.daj_strone.call_count == 1
     app.console.print.assert_called_once()
+
+
+def test_do_poprzednia_happy_path(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    app.numer_strony = 7
+    app.manager.daj_strone.return_value = [
+        {'title': 'Akt', 'year': 2023, 'status': 'ok'}
+        ]
+    app.do_poprzednia("")
+    assert app.numer_strony == 6
+    app.manager.daj_strone.assert_called_once_with(6)
+
+
+def test_do_poprzednia_pierwsza_strona(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    app.numer_strony = 1
+    app.do_poprzednia("")
+    assert app.numer_strony == 1
+    app.console.print.assert_called_once()
+    app.manager.daj_strone.assert_not_called()
