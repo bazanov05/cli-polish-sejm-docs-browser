@@ -1,6 +1,5 @@
 from interfejs import InterfejsSejmowy
 from pytest_mock import MockerFixture
-import pytest
 
 
 def test_wyswietl_tabele_wynikow(mocker: MockerFixture):
@@ -59,3 +58,14 @@ def test_do_zaladuj_awaria_sieci(mocker: MockerFixture):
     app.do_zaladuj(args)
     app.console.print.assert_called_once()
     assert app.prompt == "(Sejm) > "
+
+
+def test_do_szukaj(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    fraza = "podatek"
+    app.do_szukaj(fraza)
+    app.manager.przefiltruj_dane.assert_called_once_with(fraza)
+    assert app.numer_strony == 1
+    app.console.print.assert_called_once()
