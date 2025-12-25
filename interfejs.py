@@ -37,3 +37,34 @@ class InterfejsSejmowy(cmd.Cmd):
             )
             numer_porzadkowy += 1
         self.console.print(tabela_wynikow)
+
+    def do_zaladuj(self, arg: str):
+        """
+        Pobiera i wyświetla akty prawne dla podanego wydawnictwa i roku.
+
+        Args:
+            arg (str): Kod wydawnictwa i rok oddzielone spacją.
+        """
+        try:
+            args = arg.split()
+            if len(args) != 2:
+                raise ValueError(
+                    "Nieprawidłowy format komendy. "
+                    "Użycie: zaladuj <KOD> <ROK> (np. 'zaladuj DU 2023')"
+                    )
+            kod, rok_str = args
+            try:
+                rok = int(rok_str)
+            except ValueError:
+                raise ValueError("Rok musi być liczbą całkowitą.")
+            komunikat = "Pobieranie danych z Sejmu..."
+            komunikat = Text(komunikat, "bold green")
+            with self.console.status(komunikat):
+                self.manager.zaladuj_dane(kod, rok)
+            self.numer_strony = 1
+            self.prompt = f"({kod}/{rok}) > "
+            self._wyswietl_tabele_wynikow()
+        except Exception as e:
+            komunikat_bledu = f"Nie udało się pobrac danych z powodu błedu {e}"
+            komunikat_bledu = Text(komunikat_bledu, "bold red")
+            self.console.print(komunikat_bledu)
