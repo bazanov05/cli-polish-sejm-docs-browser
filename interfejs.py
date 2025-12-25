@@ -68,3 +68,14 @@ class InterfejsSejmowy(cmd.Cmd):
             komunikat_bledu = f"Nie udało się pobrac danych z powodu błedu {e}"
             komunikat_bledu = Text(komunikat_bledu, "bold red")
             self.console.print(komunikat_bledu)
+
+    def do_szukaj(self, fraza: str):
+        """
+        Filtruje listę aktów.
+
+        Args:
+            fraza (str): Fraza, według której filtrujemy akty.
+        """
+        self.manager.przefiltruj_dane(fraza)
+        self.numer_strony = 1
+        self._wyswietl_tabele_wynikow()
