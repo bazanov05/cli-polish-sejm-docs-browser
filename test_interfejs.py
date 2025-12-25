@@ -116,3 +116,31 @@ def test_do_poprzednia_pierwsza_strona(mocker: MockerFixture):
     assert app.numer_strony == 1
     app.console.print.assert_called_once()
     app.manager.daj_strone.assert_not_called()
+
+
+def test_do_otworz_happy_path(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    app.do_otworz('12')
+    app.manager.pobierz_i_otworz_plik.assert_called_once_with(12)
+    app.console.print.assert_called_once()
+
+
+def test_do_otworz_bledny_indeks(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    app.do_otworz('dwa')
+    app.manager.pobierz_i_otworz_plik.assert_not_called()
+    assert app.console.print.call_count == 2
+
+
+def test_do_otworz_wykroczono_poza_zakres(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    app.manager.pobierz_i_otworz_plik.side_effect = IndexError
+    app.do_otworz("9999")
+    app.manager.pobierz_i_otworz_plik.assert_called_once_with(9999)
+    assert app.console.print.call_count == 2
