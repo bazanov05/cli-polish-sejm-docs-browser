@@ -109,18 +109,21 @@ class InterfejsSejmowy(cmd.Cmd):
         Pobiera i otwiera akt o wskazanym numerze.
         """
         try:
-            self.console.print("Pobieranie aktu...")
             indeks = int(arg)
+        except ValueError:
+            self.console.print(Text("Indeks musi być liczbą całkowitą!",
+                                    style="bold red"))
+            return
+        try:
+            self.console.print(Text(f"Pobieranie aktu nr {indeks}...",
+                                    style="green"))
             self.manager.pobierz_i_otworz_plik(indeks)
         except IndexError:
-            self.console.print(Text("Wykroczono poza zakres"),
-                               style='bold red')
-        except ValueError:
-            self.console.print(Text("Indeks musi byc liczbą"),
-                               style='bold red')
+            self.console.print(Text("Nie ma aktu o takim numerze na liście.",
+                                    style="bold red"))
         except Exception as e:
-            self.console.print(Text(f"Wystąpił błąd : {e}"),
-                               style='bold red')
+            self.console.print(Text(f"Błąd podczas otwierania pliku: {e}",
+                                    style="bold red"))
 
     def do_wyjdz(self, arg):
         """
