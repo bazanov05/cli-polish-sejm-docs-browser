@@ -79,3 +79,16 @@ class InterfejsSejmowy(cmd.Cmd):
         self.manager.przefiltruj_dane(fraza)
         self.numer_strony = 1
         self._wyswietl_tabele_wynikow()
+
+    def do_nastepna(self, arg):
+        """
+        Przechodzi do następnej strony wyników.
+        """
+        potencjalna_strona = self.numer_strony + 1
+        dane_na_nowej_stronie = self.manager.daj_strone(potencjalna_strona)
+        if not dane_na_nowej_stronie:
+            self.console.print(Text("To jest ostatnia strona!",
+                                    style="bold red"))
+            return
+        self.numer_strony = potencjalna_strona
+        self._wyswietl_tabele_wynikow()
