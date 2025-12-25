@@ -19,6 +19,12 @@ class InterfejsSejmowy(cmd.Cmd):
         z listą aktów dla bieżącej strony.
         """
         lista_aktow = self.manager.daj_strone(self.numer_strony)
+        if not lista_aktow:
+            self.console.print(Text("\nBrak wyników spełniających kryteria.",
+                                    style="bold red"))
+            self.console.print("Wpisz 'szukaj' (i wciśnij Enter), aby wrócić do pełnej listy.\n",
+                               style="dim")
+            return
         tabela_wynikow = Table(title="Wyniki wyszukiwania")
         tabela_wynikow.add_column("Lp.", justify='right', style="cyan")
         tabela_wynikow.add_column("Tytuł")
@@ -62,7 +68,7 @@ class InterfejsSejmowy(cmd.Cmd):
             with self.console.status(komunikat):
                 self.manager.zaladuj_dane(kod, rok)
             self.numer_strony = 1
-            self.prompt = f"({kod}/{rok}) > "
+            self.prompt = f"({kod.upper()}/{rok}) > "
             self._wyswietl_tabele_wynikow()
         except Exception as e:
             komunikat_bledu = f"Nie udało się pobrac danych z powodu błedu {e}"
