@@ -1,5 +1,6 @@
 from interfejs import InterfejsSejmowy
 from pytest_mock import MockerFixture
+import pytest
 
 
 def test_wyswietl_tabele_wynikow(mocker: MockerFixture):
@@ -15,3 +16,46 @@ def test_wyswietl_tabele_wynikow(mocker: MockerFixture):
     mocker_menadzer.assert_called_once()
     mocker_consola.assert_called_once()
     app.console.print.assert_called_once()
+
+
+def test_do_zaladuj_happy_path(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    args = "DU 2023"
+    app.do_zaladuj(args)
+    app.manager.zaladuj_dane.assert_called_once_with("DU", 2023)
+    app.console.status.assert_called_once()
+    assert app.prompt == "(DU/2023) > "
+    assert app.numer_strony == 1
+
+
+def test_do_zaladuj_za_malo_argumentow(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    args = "DU"
+    app.do_zaladuj(args)
+    app.console.print.assert_called_once()
+    app.manager.zaladuj_dane.assert_not_called()
+
+
+def test_do_zaladuj_niepoprawny_rok(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    args = "DU rok"
+    app.do_zaladuj(args)
+    app.console.print.assert_called_once()
+    app.manager.zaladuj_dane.assert_not_called()
+
+
+def test_do_zaladuj_awaria_sieci(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    args = "DU 2023"
+    app.manager.zaladuj_dane.side_effect = ConnectionError
+    app.do_zaladuj(args)
+    app.console.print.assert_called_once()
+    assert app.prompt == "(Sejm) > "
