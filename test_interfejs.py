@@ -69,3 +69,26 @@ def test_do_szukaj(mocker: MockerFixture):
     app.manager.przefiltruj_dane.assert_called_once_with(fraza)
     assert app.numer_strony == 1
     app.console.print.assert_called_once()
+
+
+def test_do_nastepna_happy_path(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    app.manager.daj_strone.return_value = [
+        {'title': 'Akt Testowy', 'year': 2024, 'status': 'obowiązujący'}
+    ]
+    app.do_nastepna("")
+    assert app.numer_strony == 2
+    app.manager.daj_strone.assert_called_with(2)
+
+
+def test_daj_nastepna_ostatnia_strona(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    app.manager.daj_strone.return_value = []
+    app.do_nastepna("")
+    assert app.numer_strony == 1
+    assert app.manager.daj_strone.call_count == 1
+    app.console.print.assert_called_once()
