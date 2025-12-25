@@ -92,3 +92,14 @@ class InterfejsSejmowy(cmd.Cmd):
             return
         self.numer_strony = potencjalna_strona
         self._wyswietl_tabele_wynikow()
+
+    def do_poprzednia(self, arg):
+        """
+        Wraca do poprzedniej strony wyników.
+        """
+        if self.numer_strony == 1:
+            self.console.print(Text("To jest pierwsza strona!",
+                                    style="bold red"))
+            return
+        self.numer_strony -= 1
+        self._wyswietl_tabele_wynikow()
