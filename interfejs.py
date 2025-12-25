@@ -103,3 +103,21 @@ class InterfejsSejmowy(cmd.Cmd):
             return
         self.numer_strony -= 1
         self._wyswietl_tabele_wynikow()
+
+    def do_otworz(self, arg):
+        """
+        Pobiera i otwiera akt o wskazanym numerze.
+        """
+        try:
+            self.console.print("Pobieranie aktu...")
+            indeks = int(arg)
+            self.manager.pobierz_i_otworz_plik(indeks)
+        except IndexError:
+            self.console.print(Text("Wykroczono poza zakres"),
+                               style='bold red')
+        except ValueError:
+            self.console.print(Text("Indeks musi byc liczbą"),
+                               style='bold red')
+        except Exception as e:
+            self.console.print(Text(f"Wystąpił błąd : {e}"),
+                               style='bold red')
