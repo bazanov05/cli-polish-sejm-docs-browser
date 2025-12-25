@@ -153,3 +153,12 @@ def test_do_wyjdz(mocker: MockerFixture):
     flaga = app.do_wyjdz("")
     assert flaga
     app.console.print.assert_called_once()
+
+
+def test_default(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    komenda = "Nieznana komenda"
+    app.default(komenda)
+    assert app.console.print.call_count == 2
