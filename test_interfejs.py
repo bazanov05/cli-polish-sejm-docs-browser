@@ -162,3 +162,13 @@ def test_default(mocker: MockerFixture):
     komenda = "Nieznana komenda"
     app.default(komenda)
     assert app.console.print.call_count == 2
+
+
+def test_do_obowiazujace(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    app.do_obowiazujace("")
+    app.manager.filtruj_tylko_obowiazujace.assert_called_once()
+    assert app.numer_strony == 1
+    app.console.print.assert_called()
