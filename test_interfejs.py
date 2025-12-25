@@ -144,3 +144,12 @@ def test_do_otworz_wykroczono_poza_zakres(mocker: MockerFixture):
     app.do_otworz("9999")
     app.manager.pobierz_i_otworz_plik.assert_called_once_with(9999)
     assert app.console.print.call_count == 2
+
+
+def test_do_wyjdz(mocker: MockerFixture):
+    mocker.patch("interfejs.Console")
+    mocker.patch("interfejs.MenadzerAktow")
+    app = InterfejsSejmowy()
+    flaga = app.do_wyjdz("")
+    assert flaga
+    app.console.print.assert_called_once()
