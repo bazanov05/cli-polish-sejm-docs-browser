@@ -60,7 +60,8 @@ def pobierz_liste_aktow(kod_wydawnictwa: str, rok: int) -> list:
     """
     kod_wydawnictwa = _waliduj_wspolne_dane(kod_wydawnictwa, rok)
     url = PODSTAWOWY_URL.format(kod=kod_wydawnictwa, rok=rok)
-    return _wykonaj_zapytanie(url).json()
+    pelna_odpowiedz = _wykonaj_zapytanie(url).json()
+    return pelna_odpowiedz["items"]
 
 
 def pobierz_plik_aktu(kod_wydawnictwa: str, rok: int, pozycja: int) -> bytes:
