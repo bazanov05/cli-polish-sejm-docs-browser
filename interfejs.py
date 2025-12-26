@@ -165,8 +165,9 @@ class InterfejsSejmowy(cmd.Cmd):
         for indeks in range(ILOSC_WIERSZY):
             self.console.print(miejsce_na_jeden_kolor, style="on red")
         self.console.print()
-        powitanie_dla_aplikacji = Text("""
-                Witaj w przeglądarce Aktów Prawnych!
-                Wpisz 'help' lub '?', aby zobaczyć komendy.
-                """, style="bold yellow")
+        powitanie_dla_aplikacji = Text(
+            "Witaj w przeglądarce Aktów Prawnych!\n"
+            "Wpisz 'help' lub '?', aby zobaczyć komendy.",
+            style="bold yellow"
+        )
         self.console.print(powitanie_dla_aplikacji, justify='center')
