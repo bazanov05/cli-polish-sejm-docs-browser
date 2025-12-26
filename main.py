@@ -1,17 +1,11 @@
 from interfejs import InterfejsSejmowy
 from rich.console import Console
-from rich.text import Text
 
 
 def main():
     console = Console()
-    powitanie_dla_aplikacji = Text("""
-                Witaj w przeglądarce Aktów Prawnych!
-                Wpisz 'help' lub '?', aby zobaczyć komendy.
-                """, style="bold yellow")
     try:
         aplikacja = InterfejsSejmowy()
-        console.print(powitanie_dla_aplikacji)
         aplikacja.intro = ""
         aplikacja.cmdloop()
     except KeyboardInterrupt:
