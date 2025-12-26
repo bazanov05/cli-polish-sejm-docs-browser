@@ -155,3 +155,18 @@ class InterfejsSejmowy(cmd.Cmd):
         self.console.print(Text("Zastosowano filtr: tylko obowiązujące",
                                 style="bold green"))
         self._wyswietl_tabele_wynikow()
+
+    def preloop(self):
+        szerokosc = self.console.size.width
+        miejsce_na_jeden_kolor = " " * szerokosc
+        ILOSC_WIERSZY = 4
+        for indeks in range(ILOSC_WIERSZY):
+            self.console.print(miejsce_na_jeden_kolor, style="on white")
+        for indeks in range(ILOSC_WIERSZY):
+            self.console.print(miejsce_na_jeden_kolor, style="on red")
+        self.console.print()
+        powitanie_dla_aplikacji = Text("""
+                Witaj w przeglądarce Aktów Prawnych!
+                Wpisz 'help' lub '?', aby zobaczyć komendy.
+                """, style="bold yellow")
+        self.console.print(powitanie_dla_aplikacji, justify='center')
