@@ -1,126 +1,125 @@
-# Przeglądarka Aktów Prawnych (API Sejmu RP)
+# Legal Acts Browser (Polish Sejm API)
 
-## 1. Dane autora
+## 1. Author Information
 
-* **Imię i nazwisko:** Aliaksei Baranau
-* **Numer albumu:** 347864
-* **Przedmiot:** Podstawy Informatyki i Programowania
-
----
-
-## 2. Cel i opis projektu
-
-Celem projektu jest stworzenie aplikacji konsolowej (CLI) umożliwiającej przeglądanie aktów prawnych publikowanych przez Sejm Rzeczypospolitej Polskiej z wykorzystaniem publicznego API dostępnego pod adresem: https://api.sejm.gov.pl/eli_pl.html.
-
-Aplikacja rozwiązuje problem ręcznego przeszukiwania stron internetowych, oferując czytelny interfejs tekstowy z obsługą kolorów (biblioteka `rich`) oraz spójną i przejrzystą prezentację danych.
-
-### Główne funkcjonalności aplikacji
-
-* **Pobieranie danych:** ładowanie list aktów z wybranego roku i wydawnictwa (Dziennik Ustaw lub Monitor Polski).
-* **Wyszukiwanie i filtrowanie:** filtrowanie aktów po frazie w tytule oraz możliwość wyświetlenia wyłącznie aktów obowiązujących.
-* **Prezentacja danych:** wyświetlanie sformatowanych tabel z metadanymi (tytuł, rok, status).
-* **Obsługa plików PDF:** automatyczne pobieranie i otwieranie treści aktu w domyślnej aplikacji systemowej (Windows, Linux, macOS).
-* **Stronicowanie:** nawigacja pomiędzy stronami wyników.
+* **Full name:** Aliaksei Baranau
+* **Course:** Fundamentals of Computer Science and Programming
 
 ---
 
-## 3. Struktura projektu i opis klas
+## 2. Project Goal and Description
 
-Projekt został podzielony na logiczne moduły zgodnie z zasadami programowania obiektowego i separacji odpowiedzialności.
+The goal of this project is to create a command-line (CLI) application for browsing legal acts published by the Polish Sejm (Parliament) using the public API available at: https://api.sejm.gov.pl/eli_pl.html.
+
+The application solves the problem of manually searching through websites by offering a readable text-based interface with color support (via the `rich` library) and a consistent, clear presentation of data.
+
+### Core Features
+
+* **Data fetching:** loading lists of legal acts for a selected year and journal (Journal of Laws or Monitor Polski).
+* **Search and filtering:** filtering acts by a phrase in the title, with the option to display only currently binding acts.
+* **Data presentation:** displaying formatted tables with metadata (title, year, status).
+* **PDF handling:** automatic downloading and opening of act content in the system's default application (Windows, Linux, macOS).
+* **Pagination:** navigation between pages of results.
+
+---
+
+## 3. Project Structure and Class Descriptions
+
+The project is divided into logical modules following the principles of object-oriented programming and separation of concerns.
 
 ### `InterfejsSejmowy` (`interfejs.py`)
 
-Klasa odpowiedzialna za warstwę prezentacji (UI). Dziedziczy po `cmd.Cmd`. Odpowiada za:
+Class responsible for the presentation layer (UI). Inherits from `cmd.Cmd`. Responsibilities:
 
-* interpretację poleceń wpisywanych przez użytkownika,
-* wyświetlanie wyników w formie tabel przy użyciu biblioteki `rich`,
-* obsługę komunikatów informacyjnych i błędów.
+* interpreting commands entered by the user,
+* displaying results in table format using the `rich` library,
+* handling informational messages and errors.
 
 ### `MenadzerAktow` (`logika_aktow.py`)
 
-Klasa realizująca logikę biznesową aplikacji. Jej zadania to:
+Class implementing the business logic of the application. Responsibilities:
 
-* przechowywanie stanu aplikacji (pełna i przefiltrowana lista aktów),
-* filtrowanie aktów po tytule i statusie obowiązywania,
-* obsługa stronicowania wyników,
-* inicjowanie pobierania i otwierania plików PDF.
+* storing application state (full and filtered list of acts),
+* filtering acts by title and binding status,
+* managing result pagination,
+* initiating PDF file download and opening.
 
 ### `api_client.py`
 
-Moduł odpowiedzialny za komunikację z API Sejmu RP. Zawiera funkcje realizujące:
+Module responsible for communication with the Polish Sejm API. Contains functions for:
 
-* walidację danych wejściowych (kod wydawnictwa, rok, pozycja aktu),
-* wysyłanie zapytań HTTP,
-* pobieranie danych JSON oraz binarnych plików PDF.
+* validating input data (journal code, year, act position),
+* sending HTTP requests,
+* fetching JSON data and binary PDF files.
 
 ### `obsluga_plikow.py`
 
-Moduł pomocniczy do operacji wejścia/wyjścia:
+Helper module for input/output operations:
 
-* zapisywanie pobranych plików PDF na dysku lokalnym,
-* otwieranie plików w domyślnej aplikacji systemowej z uwzględnieniem różnych systemów operacyjnych.
+* saving downloaded PDF files to local disk,
+* opening files in the system's default application, with support for different operating systems.
 
 ### `main.py`
 
-Punkt wejścia do programu, odpowiedzialny za inicjalizację aplikacji i uruchomienie pętli głównej interfejsu.
+Application entry point, responsible for initializing the application and starting the main interface loop.
 
 ---
 
-## 4. Instrukcja użytkownika
+## 4. User Guide
 
-### Instalacja i uruchomienie
+### Installation and Setup
 
-1. Utwórz i aktywuj środowisko wirtualne:
+1. Create and activate a virtual environment:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 ```
 
-2. Zainstaluj zależności:
+2. Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Uruchom aplikację:
+3. Run the application:
 
 ```bash
 python main.py
 ```
 
-### Dostępne komendy
+### Available Commands
 
-Po uruchomieniu programu w trybie interaktywnym dostępne są następujące polecenia:
+Once the program is running in interactive mode, the following commands are available:
 
-* `zaladuj <KOD> <ROK>` – pobiera bazę aktów (np. `zaladuj DU 2023`),
-* `szukaj <FRAZA>` – filtruje listę aktów po tytule (puste wywołanie resetuje filtr),
-* `obowiazujace` – wyświetla wyłącznie akty obowiązujące,
-* `nastepna` / `poprzednia` – nawigacja pomiędzy stronami wyników,
-* `otworz <NUMER>` – pobiera i otwiera PDF wybranego aktu,
-* `wyjdz` – kończy działanie programu,
-* `help` – wyświetla pomoc.
+* `zaladuj <CODE> <YEAR>` – fetches the act database (e.g. `zaladuj DU 2023`),
+* `szukaj <PHRASE>` – filters the list of acts by title (empty call resets the filter),
+* `obowiazujace` – displays only currently binding acts,
+* `nastepna` / `poprzednia` – navigate between pages of results,
+* `otworz <NUMBER>` – downloads and opens the PDF of the selected act,
+* `wyjdz` – exits the program,
+* `help` – displays help.
 
 ---
 
-## 5. Część refleksyjna
+## 5. Reflections
 
-### Zakres wykonanych prac
+### Scope of Work Completed
 
-Zrealizowano wszystkie założone funkcjonalności projektu, w tym stabilną integrację z API Sejmu RP, filtrowanie i stronicowanie wyników oraz obsługę pobierania i otwierania plików PDF. Szczególną uwagę poświęcono czytelnej architekturze oraz odporności aplikacji na błędy wejścia/wyjścia.
+All planned project features were implemented, including stable integration with the Polish Sejm API, filtering and pagination of results, and support for downloading and opening PDF files. Particular attention was paid to a clean architecture and robustness against input/output errors.
 
-### Napotkane trudności
+### Challenges Encountered
 
-Największym wyzwaniem technicznym okazało się testowanie aplikacji, w szczególności elementów odpowiedzialnych za komunikację z zewnętrznym API oraz operacje na plikach i integrację z systemem operacyjnym. Bezpośrednie testowanie takich fragmentów kodu prowadziłoby do zależności od dostępności sieci, API Sejmu oraz środowiska systemowego.
+The biggest technical challenge was testing the application, particularly the components responsible for communication with the external API and operations involving files and OS integration. Directly testing such code sections would create dependencies on network availability, the Sejm API, and the system environment.
 
-### Zastosowane rozwiązania
+### Solutions Applied
 
-W celu rozwiązania tego problemu sięgnięto po bibliotekę pytest wraz z mechanizmem pytest-mock, który umożliwił mockowanie zapytań HTTP oraz wybranych funkcji systemowych. Pozwoliło to na tworzenie deterministycznych i powtarzalnych testów jednostkowych, niezależnych od czynników zewnętrznych.
+To address this, the `pytest` library was used together with the `pytest-mock` mechanism, which enabled mocking of HTTP requests and selected system functions. This allowed the creation of deterministic and repeatable unit tests, independent of external factors.
 
-### Możliwe kierunki rozwoju
+### Possible Future Improvements
 
-W przyszłości projekt mógłby zostać rozszerzony o:
+In the future, the project could be extended with:
 
-* mechanizm cache’owania danych (lokalne zapisywanie pobranych roczników),
-* interfejs graficzny (GUI),
-* bardziej zaawansowane opcje sortowania wyników.
+* a caching mechanism (locally saving downloaded yearly datasets),
+* a graphical user interface (GUI),
+* more advanced result sorting options.
